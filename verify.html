@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17845f">
+  <meta name="description" content="漫展集章小游戏：二次元人机验证 · 图片题库。">
+  <title>图片验证 · 二次元人机验证大考验?!</title>
+  <link rel="icon" href="assets/brand.png" type="image/png">
+  <link rel="stylesheet" href="styles.css?v=20261204k">
+  <script src="sharecode.js?v=20261204k" defer></script>
+  <script src="vendor/lucide.min.js" defer></script>
+  <script src="characters.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="bank.js?v=20261204k" defer></script>
+  <script src="app.js?v=20261204k" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html" aria-label="返回难度选择">
+        <span class="brand-icon picture"><img src="assets/brand.png" alt=""></span>
+        <span>二次元人机验证大考验?!<span class="brand-en">ANIME VERIFICATION CHALLENGE?!</span></span>
+      </a>
+      <div class="header-actions">
+        <span class="event-label"><span class="status-dot"></span>彩翼动漫协会 · 图片验证</span>
+        <a class="icon-button" href="index.html" aria-label="难度选择" data-tooltip="难度选择"><i data-lucide="layout-grid"></i></a>
+        <a class="icon-button" href="editor.html" aria-label="题库管理" data-tooltip="题库管理"><i data-lucide="images"></i></a>
+        <button class="icon-button" id="fullscreen-button" aria-label="进入全屏" data-tooltip="进入全屏"><i data-lucide="maximize"></i></button>
+        <button class="icon-button" id="settings-button" aria-label="摊位设置" data-tooltip="摊位设置"><i data-lucide="sliders-horizontal"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-title">
+      <div><span class="eyebrow">PICTURE VERIFICATION / IMAGE BANK</span><h1>二次元人机验证<span class="title-period">.</span></h1></div>
+      <span class="edition">漫展限定 <span>VOL. 01</span></span>
+    </div>
+
+    <div id="level-banner" class="level-banner" hidden></div>
+    <div id="preview-banner" class="preview-banner" hidden><span>草稿试玩 · 不计入集章记录</span><a href="editor.html">返回编辑</a></div>
+    <div id="bank-error" class="bank-error" role="alert" hidden></div>
+    <div class="game-layout">
+      <section class="challenge" aria-label="图片验证">
+        <div class="challenge-heading" id="challenge-heading">
+          <div class="question-block">
+            <div class="question-kicker" id="question-kicker">次元入口 · 等待验证</div>
+            <span class="question-type-badge" id="question-type-badge" hidden></span>
+            <h2 id="question-title">来认领你的二次元身份</h2>
+            <div class="stem-image" id="stem-image" hidden><img id="stem-image-img" alt="题干配图"></div>
+            <p class="question-author" id="question-author" hidden></p>
+            <div class="question-meta" id="question-meta"><span>准备就绪</span><span>NO. 001</span></div>
+          </div>
+          <div class="timer-block">
+            <i data-lucide="timer" aria-hidden="true"></i>
+            <span id="timer" role="timer" aria-label="剩余时间">30</span>
+            <span class="timer-unit">秒</span>
+          </div>
+        </div>
+        <div class="timer-track"><div id="timer-fill"></div></div>
+        <div class="image-grid" id="image-grid" aria-label="九宫格图片"></div>
+        <button class="drop-zone" id="drop-zone" type="button" aria-label="移入目标区" hidden>
+          <span class="drop-label"><i data-lucide="inbox"></i><span id="drop-title">目标区域</span><span id="drop-count">0</span></span>
+          <span id="drop-images" class="drop-images"></span>
+        </button>
+        <div class="challenge-toolbar">
+          <div class="toolbar-left">
+            <button class="icon-button" id="restart-button" aria-label="重新开始" data-tooltip="重新开始"><i data-lucide="rotate-ccw"></i></button>
+            <span class="toolbar-divider"></span>
+            <span id="selection-count" aria-live="polite">尚未开始</span>
+          </div>
+          <button class="primary-button" id="main-button"><span>开始验证</span><i data-lucide="arrow-right"></i></button>
+        </div>
+        <div class="answer-feedback" id="answer-feedback" aria-live="polite" hidden></div>
+        <div class="grid-caption"><i data-lucide="shield-check"></i><span>次元身份认证</span><span class="caption-code">DC / HUMAN ONLY</span></div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="theme-section">
+          <div class="section-heading"><h2>验证领域</h2><span>THEME</span></div>
+          <div class="theme-options" role="group" aria-label="选择题库">
+            <button class="theme-button active" data-world="pokemon" aria-pressed="true"><i data-lucide="circle-dot"></i><span>宝可梦</span><i class="theme-check" data-lucide="check"></i></button>
+            <button class="theme-button" data-world="genshin" aria-pressed="false"><i data-lucide="sparkles"></i><span>原神</span><i class="theme-check" data-lucide="check"></i></button>
+          </div>
+        </section>
+        <section class="progress-section">
+          <div class="section-heading"><h2>本轮验证</h2><span id="round-count">0 / 3</span></div>
+          <ol class="round-list" id="round-list"></ol>
+          <div class="score-row"><span>已答对</span><strong><span id="score">0</span><small id="score-total"> / 3 题</small></strong></div>
+        </section>
+        <section class="pass-preview" aria-label="集章通行证">
+          <div class="pass-top"><span>次元通行证</span><i data-lucide="ticket"></i></div>
+          <div class="pass-mark"><i data-lucide="badge-check"></i></div>
+          <div class="pass-bottom"><span id="pass-status">身份待确认</span><span class="pass-serial">ADMIT ONE</span></div>
+        </section>
+        <div class="sidebar-note"><span class="note-marker">!</span><span id="rules-note">共 3 题，答对 2 题即可通关<br><span class="secondary-note">须完整选对，错选、多选或漏选均不算答对</span></span></div>
+        <div class="session-summary"><span>本机已通过</span><span><strong id="total-passed">0</strong> 人次</span></div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer"><span>ANIME VERIFICATION CHALLENGE</span><span class="footer-author" id="footer-author" hidden></span><span>保持热爱，验证通过。</span><button id="credits-button">素材说明</button></footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <dialog id="result-dialog" class="result-dialog">
+    <div class="result-topline"><span>DIMENSION CHECK</span><span id="result-number"></span></div>
+    <div id="result-emblem" class="result-emblem"><i data-lucide="badge-check"></i></div>
+    <span class="result-eyebrow" id="result-eyebrow">HUMAN CONFIRMED</span>
+    <h2 id="result-title">验证通过，你很二次元！</h2>
+    <p id="result-copy"></p>
+    <div id="result-score" class="result-score"></div>
+    <p class="result-author" id="result-author" hidden></p>
+    <div class="result-stamp" id="result-stamp"><i data-lucide="stamp"></i><span>请向工作人员出示此页面领取印章</span></div>
+    <button class="primary-button result-primary" id="result-primary"></button>
+    <button class="text-button" id="result-secondary">查看本轮结果</button>
+  </dialog>
+
+  <dialog id="settings-dialog" class="settings-dialog">
+    <form id="settings-form">
+      <div class="dialog-heading"><div><span class="eyebrow">BOOTH SETTINGS</span><h2>摊位设置</h2></div><button class="icon-button" type="button" data-close="settings-dialog" aria-label="关闭设置"><i data-lucide="x"></i></button></div>
+      <label class="field-label" for="duration">每题时间</label>
+      <select id="duration" name="duration"><option value="0">不限时</option><option value="20">20 秒</option><option value="30">30 秒</option><option value="45">45 秒</option><option value="60">60 秒</option><option value="90">90 秒</option><option value="120">120 秒</option></select>
+      <div class="switch-row"><label for="show-names">显示角色名称</label><input id="show-names" type="checkbox" role="switch"></div>
+      <div class="switch-row"><label for="sound-enabled">音效</label><input id="sound-enabled" type="checkbox" role="switch"></div>
+      <div class="settings-stats"><div><span>累计挑战</span><strong id="settings-attempts">0</strong></div><div><span>累计通过</span><strong id="settings-passed">0</strong></div><button class="icon-button danger-text" type="button" id="clear-stats" aria-label="清空本机记录" data-tooltip="清空本机记录"><i data-lucide="trash-2"></i></button></div>
+      <button class="primary-button save-button" type="submit"><i data-lucide="check"></i>保存设置</button>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog">
+    <div class="dialog-heading"><h2 id="confirm-title"></h2><button class="icon-button" data-close="confirm-dialog" aria-label="取消"><i data-lucide="x"></i></button></div>
+    <p id="confirm-copy"></p>
+    <div class="confirm-actions"><button class="secondary-button" data-close="confirm-dialog">取消</button><button class="primary-button" id="confirm-action">确认</button></div>
+  </dialog>
+
+  <dialog id="credits-dialog" class="credits-dialog">
+    <div class="dialog-heading"><h2>素材说明</h2><button class="icon-button" data-close="credits-dialog" aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <p>本页面是漫展互动小游戏，不是网站安全验证码，与游戏官方无关联。</p>
+    <p>宝可梦图片与属性资料整理自 PokeAPI / sprites 及 PokeAPI 数据库；原神图片与角色资料整理自 genshindev/api。角色及相关图像的权利归各自权利人所有。本页面未获得官方授权；对外使用前请确认相应素材使用许可。</p>
+    <p>界面图标：Lucide，ISC 许可证。详细来源见随附的素材说明文件。</p>
+    <p>挑战次数与通过次数仅保存在当前浏览器。游戏不收集身份信息，不提供跨设备去重或防作弊核验。</p>
+  </dialog>
+  <noscript><p class="noscript-message">请开启浏览器的 JavaScript 后参加验证。</p></noscript>
+</body>
+</html>

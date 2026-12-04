@@ -1,0 +1,107 @@
+/* 分类挑战（图标题库）：沿用主站设计变量，补充图标方块、类型与难度选择样式 */
+
+/* ---------- 图标九宫格 ---------- */
+.icon-grid .icon-tile {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  aspect-ratio: 1.17;
+}
+.icon-tile .emoji {
+  font-size: clamp(30px, 5.6vw, 50px);
+  line-height: 1;
+  display: block;
+  transition: transform .16s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateZ(0);
+}
+.icon-tile:not(:disabled):hover .emoji { transform: scale(1.08); }
+.icon-tile.selected .emoji { transform: scale(.86); }
+.icon-tile.selected:not(:disabled):hover .emoji { transform: scale(.9); }
+.icon-tile.delivered .emoji { visibility: hidden; }
+.icon-tile.dragging .emoji { opacity: .3; }
+.icon-grid.drag-mode .icon-tile { touch-action: none; cursor: grab; }
+.icon-grid.drag-mode .icon-tile:active { cursor: grabbing; }
+.icon-grid.is-preview .icon-tile { cursor: default; }
+
+/* 拖拽时跟随指针的图标幽灵 */
+.drag-ghost.emoji-ghost {
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  width: 64px;
+  height: 64px;
+  border-radius: 6px;
+  background: #fff;
+  border: 2px solid var(--green);
+  box-shadow: 0 8px 26px #17271d55;
+  opacity: .92;
+}
+/* 目标区内已移入的图标 */
+.drop-images .emoji-chip {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  line-height: 1;
+  background: #fff;
+  border: 1px solid #d7e6dd;
+  border-radius: 4px;
+}
+
+/* ---------- 类型 / 难度选择 ---------- */
+.type-options .theme-button { gap: 7px; padding: 9px 6px; }
+.type-options .theme-emoji { font-size: 17px; line-height: 1; }
+.type-options .theme-button.active .theme-emoji { transform: scale(1.08); }
+/* 五个类型，最后一项占满整行 */
+.type-options > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+.level-section { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 20px; }
+.level-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.level-button { flex-direction: column; gap: 3px; min-height: 60px; padding: 8px 3px; }
+.level-button .level-name { font-size: 13px; font-weight: 700; letter-spacing: .3px; }
+.level-button .level-sub { font-size: 9px; line-height: 1.35; color: #8b958e; font-weight: 400; text-align: center; }
+.level-button.active { border-color: #9bc7b0; background: var(--mint); color: var(--green-dark); }
+.level-button.active .level-sub { color: #5c8a74; }
+.level-button.active[data-level="hard"] { border-color: #e0bd9d; background: #fbf1e8; color: #a45f2c; }
+.level-button.active[data-level="hard"] .level-sub { color: #b0764a; }
+.level-button[data-level="hard"] .level-name { color: inherit; }
+.level-note {
+  margin-top: 10px;
+  font-size: 11px;
+  line-height: 1.75;
+  color: var(--muted);
+  padding-left: 1px;
+}
+.level-note b { color: var(--ink); font-weight: 650; }
+
+/* 幼儿难度：图标更大，只有动物与水果 */
+.icon-grid.toddler .icon-tile { aspect-ratio: 1.12; }
+.icon-grid.toddler .emoji { font-size: clamp(38px, 7vw, 62px); }
+
+/* 困难模式下计时更醒目 */
+.challenge-heading.diff-hard .timer-block { color: #ffe7cf; }
+.challenge-heading.diff-hard { background: #8a5b34; }
+
+/* ---------- 结算面板沿用主站样式，这里只补充关卡徽标 ---------- */
+.round-item.retry .round-status { color: var(--orange); }
+
+/* ---------- 移动端：改为纵向排列，类型与难度排在题目之前 ---------- */
+@media (max-width: 680px) {
+  .game-layout { display: flex; flex-direction: column; gap: 16px; }
+  .sidebar { display: contents; }
+  .theme-section { order: 1; }
+  .level-section { order: 2; margin-top: 0; border-top: 0; padding-top: 0; }
+  .theme-section .section-heading,
+  .level-section .section-heading { display: flex; margin-bottom: 10px; }
+  .challenge { order: 3; width: 100%; }
+  .progress-section { order: 4; margin-top: 4px; }
+  .pass-preview { order: 5; margin-top: 0; }
+  .sidebar-note { order: 6; }
+  .session-summary { order: 7; }
+  .icon-tile .emoji { font-size: clamp(28px, 9vw, 44px); }
+  .type-options .theme-button { min-height: 42px; font-size: 12px; }
+  .level-button { min-height: 56px; }
+}
