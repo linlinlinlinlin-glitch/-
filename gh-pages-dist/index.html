@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17845f">
+  <title>二次元人机验证大考验?!</title>
+  <link rel="icon" href="assets/brand.png" type="image/png">
+  <link rel="stylesheet" href="styles.css?v=20261204k">
+  <link rel="stylesheet" href="home.css?v=20261204k">
+  <script src="sharecode.js?v=20261204k" defer></script>
+  <script src="vendor/lucide.min.js" defer></script>
+  <script src="home.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html" aria-label="次元验证局首页">
+        <span class="brand-icon picture"><img src="assets/brand.png" alt=""></span>
+        <span>二次元人机验证大考验?!<span class="brand-en">ANIME VERIFICATION CHALLENGE?!</span></span>
+      </a>
+      <div class="header-actions">
+        <span class="event-label"><span class="status-dot"></span>彩翼动漫协会</span>
+        <a class="toddler-chip" href="emoji.html?level=toddler" aria-label="幼儿难度：动物水果九宫格" data-tooltip="幼儿难度：动物水果九宫格">
+          <i data-lucide="baby"></i>
+        </a>
+        <button class="icon-button" id="fullscreen-button" aria-label="进入全屏" data-tooltip="进入全屏"><i data-lucide="maximize"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page home-page">
+    <div class="page-title">
+      <div><span class="eyebrow">CHOOSE YOUR CHALLENGE</span><h1>选择难度<span class="title-period">.</span></h1></div>
+      <span class="edition">图片题 + 文字题 <span>MIXED</span></span>
+    </div>
+
+    <div class="mode-intro">
+      <span class="mode-intro-badge"><i data-lucide="images"></i>图片题</span>
+      <span>看九宫格图片，选出所有符合条件的图片</span>
+      <span class="mode-intro-badge text"><i data-lucide="type"></i>文字题</span>
+      <span>单选题选一项，多选题选出所有符合的选项；须完整选对，错选、多选或漏选均不算答对</span>
+    </div>
+
+    <!-- 板块：难度选择（全部题库合并，图片题和文字题混合抽出） -->
+    <section class="mode-block" aria-label="难度选择">
+      <div class="tier-grid">
+        <a class="tier" href="verify.html?level=easy">
+          <span class="tier-icon small"><i data-lucide="leaf"></i></span>
+          <div class="tier-body">
+            <span class="tier-kicker">LEVEL 02 · EASY</span>
+            <h2>简单</h2>
+            <p>从简单题库随机抽取 3 道题，包含图片题和文字题。</p>
+            <ul class="tier-list">
+              <li>题组：全部题库 / 简单</li>
+              <li>每题限时 30 秒，须完整选对</li>
+              <li>共 3 道题，答对 2 道即可通关</li>
+            </ul>
+          </div>
+          <span class="tier-go"><span>开始简单挑战</span><i data-lucide="arrow-right"></i></span>
+        </a>
+
+        <a class="tier tier-hard" href="verify.html?level=hard">
+          <span class="tier-icon small"><i data-lucide="flame"></i></span>
+          <div class="tier-body">
+            <span class="tier-kicker">LEVEL 03 · HARD</span>
+            <h2>困难</h2>
+            <p>从困难题库随机抽取 3 道题，包含图片题和文字题。</p>
+            <ul class="tier-list">
+              <li>题组：全部题库 / 困难</li>
+              <li>每题限时 30 秒，须完整选对</li>
+              <li>共 3 道题，答对 2 道即可通关</li>
+            </ul>
+          </div>
+          <span class="tier-go"><span>开始困难挑战</span><i data-lucide="arrow-right"></i></span>
+        </a>
+      </div>
+
+      <div class="text-tier">
+        <span class="text-tier-icon"><i data-lucide="type"></i></span>
+        <div class="text-tier-body">
+          <span class="tier-kicker">TEXT ONLY · WORD BANK</span>
+          <h2>文字版</h2>
+          <p>只出文字选择题，不再出现九宫格图片：单选题选一项，多选题选出所有符合的选项。简单 / 困难分别抽对应难度的文字题。</p>
+        </div>
+        <div class="text-tier-actions">
+          <a class="tier-go" href="verify.html?mode=text&level=easy"><span>简单</span><i data-lucide="arrow-right"></i></a>
+          <a class="tier-go tier-go-hard" href="verify.html?mode=text&level=hard"><span>困难</span><i data-lucide="arrow-right"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 板块：IP 题库（图片题库与文字题库合并，同一 IP 的题一起混合出） -->
+    <section class="bank-picker" id="bank-picker-all" aria-label="IP 题库" hidden>
+      <div class="section-heading bank-picker-head"><span class="eyebrow">PICK YOUR WORLD</span><h2>选择 IP 题库</h2></div>
+      <div class="bank-list" id="bank-list-all"></div>
+    </section>
+
+    <div class="home-foot">
+</div>
+  </main>
+
+  <footer class="site-footer"><span>ANIME VERIFICATION CHALLENGE</span><span>选择难度或 IP 题库，验证身份。</span><button id="credits-button">关卡说明</button></footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <dialog id="credits-dialog" class="credits-dialog">
+    <div class="dialog-heading"><h2>关卡说明</h2><button class="icon-button" data-close="credits-dialog" aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <p>本页是漫展互动小游戏，不是网站安全验证码，与任何平台官方无关联。</p>
+    <p><strong>游戏设定</strong>：选择简单 / 困难难度，或直接选一个 IP 题库开始。所有题库已合并在一起，出题时随机抽出图片题或文字题：图片题看九宫格图片选答案；文字题像单选题 / 多选题一样，阅读题目后选出所有符合的文字选项。共同规则：图片题看图选择答案，文字题读题选择答案；每题限时 30 秒，须完整选对，错选、多选或漏选均不算答对，超时视为答错。共 3 道题，答对 2 道即可通关集章。</p>
+    <p><strong>IP 题库</strong>：同名题库视为同一 IP，进入后该 IP 的图片题和文字题全部混合出题，不区分难度。难度入口则从全部题库中按题目难度抽题。</p>
+    <p><strong>幼儿难度</strong>（右上角图标进入）：动物与水果两个分类的九宫格点选，不限时、可重试，适合小朋友或第一次体验。</p>
+    <p>图标全部使用系统 emoji 字形渲染，不依赖外部图片。挑战次数与通过人次仅保存在当前浏览器，不收集身份信息。</p>
+  </dialog>
+  <noscript><p class="noscript-message">请开启浏览器的 JavaScript 后参加验证。</p></noscript>
+</body>
+</html>

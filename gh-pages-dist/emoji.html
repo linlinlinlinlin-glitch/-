@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17845f">
+  <meta name="description" content="次元验证局 · 分类挑战：按类型识别图标，分简单与困难两档难度。">
+  <title>分类挑战 · 二次元人机验证大考验?!</title>
+  <link rel="icon" href="assets/brand.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="emoji.css">
+  <script src="vendor/lucide.min.js" defer></script>
+  <script src="emoji.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html" aria-label="返回难度选择">
+        <span class="brand-icon picture"><img src="assets/brand.png" alt=""></span>
+        <span>二次元人机验证大考验?!<span class="brand-en">ANIME VERIFICATION CHALLENGE?!</span></span>
+      </a>
+      <div class="header-actions">
+        <span class="event-label"><span class="status-dot"></span>分类识别关卡 · 幼儿 / 简单 / 困难</span>
+        <a class="icon-button" href="index.html" aria-label="难度选择" data-tooltip="难度选择"><i data-lucide="layout-grid"></i></a>
+        <a class="icon-button" href="verify.html" aria-label="图片验证" data-tooltip="图片验证"><i data-lucide="images"></i></a>
+        <button class="icon-button" id="fullscreen-button" aria-label="进入全屏" data-tooltip="进入全屏"><i data-lucide="maximize"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-title">
+      <div><span class="eyebrow">CATEGORY CHALLENGE / 02</span><h1>分类挑战<span class="title-period">.</span></h1></div>
+      <span class="edition">难度分级 <span>TODDLER / EASY / HARD</span></span>
+    </div>
+
+    <div class="game-layout">
+      <section class="challenge" aria-label="图标分类验证">
+        <div class="challenge-heading" id="challenge-heading">
+          <div class="question-block">
+            <div class="question-kicker" id="question-kicker">分类入口 · 等待验证</div>
+            <h2 id="question-title">请先选择类型与难度</h2>
+            <div class="question-meta" id="question-meta"><span>准备就绪</span><span>TYPE / LEVEL</span></div>
+          </div>
+          <div class="timer-block">
+            <i data-lucide="timer" aria-hidden="true"></i>
+            <span id="timer" role="timer" aria-label="剩余时间">∞</span>
+            <span class="timer-unit">秒</span>
+          </div>
+        </div>
+        <div class="timer-track"><div id="timer-fill"></div></div>
+        <div class="image-grid icon-grid" id="icon-grid" aria-label="九宫格图标"></div>
+        <button class="drop-zone" id="drop-zone" type="button" aria-label="移入目标区" hidden>
+          <span class="drop-label"><i data-lucide="inbox"></i><span id="drop-title">目标区域</span><span id="drop-count">0 / 0</span></span>
+          <span id="drop-images" class="drop-images"></span>
+        </button>
+        <div class="challenge-toolbar">
+          <div class="toolbar-left">
+            <button class="icon-button" id="restart-button" aria-label="重新开始" data-tooltip="重新开始"><i data-lucide="rotate-ccw"></i></button>
+            <span class="toolbar-divider"></span>
+            <span id="selection-count" aria-live="polite">尚未开始</span>
+          </div>
+          <button class="primary-button" id="main-button"><span>开始挑战</span><i data-lucide="arrow-right"></i></button>
+        </div>
+        <div class="answer-feedback" id="answer-feedback" aria-live="polite" hidden></div>
+        <div class="grid-caption"><i data-lucide="shield-check"></i><span>分类识别认证</span><span class="caption-code">DC / TYPE &amp; LEVEL</span></div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="theme-section">
+          <div class="section-heading"><h2>类型</h2><span>TYPE</span></div>
+          <div class="theme-options type-options" role="group" aria-label="选择类型" id="type-options"></div>
+        </section>
+        <section class="level-section">
+          <div class="section-heading"><h2>难度</h2><span>LEVEL</span></div>
+          <div class="theme-options level-options" role="group" aria-label="选择难度" id="level-options"></div>
+          <p class="level-note" id="level-note"></p>
+        </section>
+        <section class="progress-section">
+          <div class="section-heading"><h2>本轮挑战</h2><span id="round-count">0 / 3</span></div>
+          <ol class="round-list" id="round-list"></ol>
+          <div class="score-row"><span>已答对</span><strong><span id="score">0</span><small id="score-total"> / 3 关</small></strong></div>
+        </section>
+        <section class="pass-preview" aria-label="分类挑战通行证">
+          <div class="pass-top"><span>次元通行证</span><i data-lucide="ticket"></i></div>
+          <div class="pass-mark"><i data-lucide="badge-check"></i></div>
+          <div class="pass-bottom"><span id="pass-status">身份待确认</span><span class="pass-serial">ADMIT ONE</span></div>
+        </section>
+        <div class="sidebar-note"><span class="note-marker">!</span><span id="rules-note">简单：点选 · 无限重试<br><span class="secondary-note">困难：拖拽 · 限时 · 不可重试</span></span></div>
+        <div class="session-summary"><span>本机已通过</span><span><strong id="total-passed">0</strong> 人次</span></div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer"><span>ANIME VERIFICATION CHALLENGE / 02</span><span>看清类型，再动手。</span><button id="credits-button">关卡说明</button></footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <dialog id="result-dialog" class="result-dialog">
+    <div class="result-topline"><span>CATEGORY CHALLENGE</span><span id="result-number"></span></div>
+    <div id="result-emblem" class="result-emblem"><i data-lucide="badge-check"></i></div>
+    <span class="result-eyebrow" id="result-eyebrow">HUMAN CONFIRMED</span>
+    <h2 id="result-title">验证通过，分类高手！</h2>
+    <p id="result-copy"></p>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-stamp" id="result-stamp"><i data-lucide="stamp"></i><span>请向工作人员出示此页面领取印章</span></div>
+    <button class="primary-button result-primary" id="result-primary"><span>下一位玩家</span><i data-lucide="arrow-right"></i></button>
+    <button class="text-button" id="result-secondary">查看本轮结果</button>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog">
+    <div class="dialog-heading"><h2 id="confirm-title"></h2><button class="icon-button" data-close="confirm-dialog" aria-label="取消"><i data-lucide="x"></i></button></div>
+    <p id="confirm-copy"></p>
+    <div class="confirm-actions"><button class="secondary-button" data-close="confirm-dialog">取消</button><button class="primary-button" id="confirm-action">确认</button></div>
+  </dialog>
+
+  <dialog id="credits-dialog" class="credits-dialog">
+    <div class="dialog-heading"><h2>关卡说明</h2><button class="icon-button" data-close="credits-dialog" aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <p>本页是漫展互动小游戏，不是网站安全验证码，与任何平台官方无关联。</p>
+    <p><strong>类型</strong>：动物、水果、交通、表情、食物五种图标分类。<strong>难度</strong>：简单为点选、只混入一个干扰分类且不限时，答错可重试本关；困难为拖拽、混入两个干扰分类并限时，答错或超时不得重试。</p>
+    <p>五类图标共 60 个，全部使用系统 emoji 字形渲染，不依赖外部图片，因此离线也能正常游玩。</p>
+    <p>挑战次数与通过人次仅保存在当前浏览器，不收集身份信息，也不提供跨设备去重或防作弊核验。</p>
+  </dialog>
+  <noscript><p class="noscript-message">请开启浏览器的 JavaScript 后参加验证。</p></noscript>
+</body>
+</html>
