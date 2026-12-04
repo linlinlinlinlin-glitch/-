@@ -26,7 +26,7 @@
   try { saved = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch { saved = {}; }
   if (!saved || typeof saved !== "object") saved = {};
   const settings = {
-    duration: [0, 20, 30, 45, 60, 90, 120].includes(saved.duration) ? saved.duration : defaults.duration,
+    duration: defaults.duration,
     showNames: saved.showNames === true,
     sound: saved.sound === true,
     world: E.worlds[saved.world] ? saved.world : defaults.world,
@@ -147,7 +147,14 @@
           : true);
   }
   function activePool() {
-    return customPool && customPool.length ? customPool : custom() ? [customBank] : [];
+    if (!custom()) return [];
+    return customPool && customPool.length ? customPool : [customBank];
+  }
+  function syncMobilePicker() {
+    const picker = $("mobile-bank-select");
+    if (!picker) return;
+    picker.value = custom() ? (state.customBankId ? `bank-${state.customBankId}` : "current") : state.world;
+    picker.disabled = locked();
   }
   function renderThemeButtons() {
     const container = document.querySelector(".theme-options");
@@ -171,6 +178,23 @@
     });
     const visibleCount = (scope === "hard" ? 0 : 2) + bankGroups(scope).length;
     container.classList.toggle("scope-single", visibleCount === 1);
+    const picker = $("mobile-bank-select");
+    if (picker) {
+      picker.replaceChildren();
+      if (custom() && !state.customBankId) {
+        const option = new Option(customBank.title, "current");
+        option.disabled = true;
+        picker.add(option);
+      }
+      container.querySelectorAll("[data-world]").forEach(button => {
+        if (button.hidden) return;
+        const title = button.querySelector("span").textContent;
+        picker.add(new Option(button.dataset.bank ? title : title + " · 图片",
+          button.dataset.bank ? `bank-${button.dataset.bank}` : button.dataset.world));
+        button.title = title;
+      });
+      syncMobilePicker();
+    }
     icons();
   }
   async function selectBank(id, force = false) {
@@ -230,7 +254,7 @@
     customPool = poolBanks;
     customBank = {
       schema: 1, title: wanted === "hard" ? "困难混合题库" : wanted === "easy" ? "简单混合题库" : "全部题库", author: "",
-      passMessage: "", welcomeMessage: "", duration: 0, rounds: roundsN, required: requiredN, flow: "score",
+      passMessage: "", welcomeMessage: "", duration: 30, rounds: roundsN, required: requiredN, flow: "score",
       categories: poolBanks.flatMap(bank => bank.categories || []), questions: poolBanks.flatMap(bank => bank.questions)
     };
     /* 混合题库没有固定模式：等待界面用中性文案，每题开始时按题型动态切换 */
@@ -259,7 +283,7 @@
   function makeQuestion(question) { return B.playable(question, E, Math.random, customBank.categories); }
   function current() { return state.rounds[state.index]; }
   function active() { return state.phase === "active"; }
-  function locked() { return ["active", "loading", "feedback", "retry"].includes(state.phase); }
+  function locked() { return ["active", "loading", "feedback"].includes(state.phase); }
   function correctCount() { return state.results.filter(result => result.correct).length; }
   function setButton(text, icon, disabled = false) {
     $("main-button").innerHTML = `<span>${text}</span><i data-lucide="${icon}"></i>`;
@@ -297,6 +321,7 @@
     });
     $("settings-button").disabled = locked();
     $("restart-button").disabled = state.phase === "loading";
+    syncMobilePicker();
   }
   function updateSidebar() {
     $("round-count").textContent = `${state.results.length} / ${total()}`;
@@ -305,7 +330,7 @@
     $("total-passed").textContent = String(settings.passed);
     $("round-list").innerHTML = Array.from({ length: total() }, (_, i) => {
       const result = state.results[i];
-      const inProgress = i === state.index && ["active", "loading", "retry"].includes(state.phase);
+      const inProgress = i === state.index && ["active", "loading"].includes(state.phase);
       const style = result ? (result.correct ? "passed" : "failed") : inProgress ? "current" : "";
       const mark = result ? `<i data-lucide="${result.correct ? "check" : "x"}"></i>` : `0${i + 1}`;
       const status = result ? (result.correct ? "已通过" : result.timedOut ? "已超时" : "未通过") : inProgress ? "验证中" : "待验证";
@@ -315,8 +340,8 @@
     $("pass-status").textContent = state.awarded ? "身份已确认 · 准予集章" : state.phase === "finished" ? "本次未通过" : "身份待确认";
     if (preview) $("pass-status").textContent = state.awarded ? "试玩通过" : "草稿试玩";
     $("rules-note").innerHTML = levels()
-      ? `${total()} 关全部通过 · 集章成功<br><span class="secondary-note">答对解锁下一关</span>`
-      : `共 ${total()} 题，答对 ${required()} 题即可通关<br><span class="secondary-note">须完整选对，错选、多选或漏选均不算答对</span>`;
+      ? `${total()} 题须全部答对才能通关<br><span class="secondary-note">答错直接进入下一题，没有重试机会</span>`
+      : `共 ${total()} 题，答对 ${required()} 题即可通关<br><span class="secondary-note">答错直接进入下一题；须完整选对，错选、多选或漏选均不算答对</span>`;
     icons();
   }
   function renderCards(cards, preview = false) {
@@ -596,15 +621,7 @@
     if (current().mode === "drag" && state.dragMistakes && !levels()) {
       result = { ...result, correct: false, extra: Array.from({ length: state.dragMistakes }, () => "incorrect") };
     }
-    if (levels() && !result.correct) {
-      state.phase = "retry";
-      reveal(result);
-      $("selection-count").textContent = "当前关卡未通过";
-      setButton("重试本关", "rotate-ccw");
-      sound("fail");
-      updateControls(); updateSidebar();
-      return;
-    }
+    /* 答错不重试：结果计入后直接进入下一题 */
     state.results.push(result);
     reveal(result);
     $("selection-count").textContent = result.correct ? "本题通过" : result.timedOut ? "本题超时" : "本题未通过";
@@ -640,10 +657,20 @@
     $("result-number").textContent = `NO. ${String(state.sequence).padStart(3, "0")}`;
     $("result-emblem").innerHTML = `<i data-lucide="${passed ? "badge-check" : "bot"}"></i>`;
     $("result-eyebrow").textContent = passed ? "HUMAN CONFIRMED" : "VERIFICATION INCOMPLETE";
+    const pool = activePool();
+    const singleIp = new Set(pool.map(item => item.title)).size === 1;
+    const builtinCopy = {
+      pokemon: ["图鉴检定通过，训练家准备就绪！", "欢迎来到宝可梦的世界，新的相遇正等着你。"],
+      genshin: ["冒险考验通过，向着星辰与深渊！", "欢迎回到提瓦特，下一段旅程正在等你。"]
+    };
+    const fallback = custom()
+      ? ["跨次元挑战通过，精彩表现值得喝彩！", "欢迎继续探索更多作品的世界。"]
+      : (builtinCopy[state.world] || ["验证通过，你很二次元！", "欢迎入境二次元。"]);
+    const slogan = (singleIp && pool.map(item => String(item.passMessage || "").trim()).find(Boolean)) || fallback[0];
+    const welcome = (singleIp && pool.map(item => String(item.welcomeMessage || "").trim()).find(Boolean)) || fallback[1];
     $("result-title").textContent = passed
-      ? (activePool().map(item => String(item.passMessage || "").trim()).find(Boolean) || "验证通过，你很二次元！")
+      ? slogan
       : "本次身份确认失败";
-    const welcome = activePool().map(item => String(item.welcomeMessage || "").trim()).find(Boolean) || "欢迎入境二次元。";
     $("result-copy").textContent = passed
       ? `共 ${total()} 题答对 ${correctCount()} 题，${welcome}`
       : "本轮未达到通关题数，再来挑战吧。";
@@ -661,11 +688,11 @@
     });
     const author = answeredAuthors.join("、");
     if (author) {
-      $("result-author").innerHTML = `<i data-lucide="pen-line"></i>本题由出题人 <strong>${escape(author)}</strong> 命制`;
+      $("result-author").innerHTML = `<i data-lucide="pen-line"></i><span>本轮出题：<strong>${escape(author)}</strong></span>`;
       $("result-author").hidden = false;
     } else {
       const bankAuthor = [...new Set(activePool().map(bank => String(bank.author || "").trim()).filter(Boolean))].join("、");
-      $("result-author").innerHTML = bankAuthor ? `<i data-lucide="pen-line"></i>本题库由 <strong>${escape(bankAuthor)}</strong> 制作` : "";
+      $("result-author").innerHTML = bankAuthor ? `<i data-lucide="pen-line"></i><span>题库作者：<strong>${escape(bankAuthor)}</strong></span>` : "";
       $("result-author").hidden = !bankAuthor;
     }
     $("result-primary").innerHTML = `<span>下一位玩家</span><i data-lucide="arrow-right"></i>`;
@@ -761,12 +788,6 @@
     if (state.phase === "ready") start();
     else if (active()) { if (current().mode === "drag") dropCard(pendingDrag); else submit(); }
     else if (state.phase === "feedback") nextQuestion();
-    else if (state.phase === "retry") {
-      /* 混合模式下本题可能来自同 IP 的任一题库，从整组里找回原题 */
-      const hit = activePool().flatMap(bank => bank.questions.map(q => ({ q, categories: bank.categories }))).find(item => item.q.id === current().id);
-      if (hit) state.rounds[state.index] = B.playable(hit.q, E, Math.random, hit.categories);
-      beginQuestion();
-    }
     else if (state.phase === "finished") showResult();
   });
   $("restart-button").addEventListener("click", () => {
@@ -784,6 +805,14 @@
     reset();
     updateLevelBanner();
   });
+  $("mobile-bank-select").addEventListener("change", event => {
+    if (locked()) return;
+    const value = event.target.value;
+    const selector = value.startsWith("bank-")
+      ? `[data-bank="${value.slice(5)}"]`
+      : `[data-world="${value}"]:not([data-bank])`;
+    document.querySelector(".theme-options")?.querySelector(selector)?.click();
+  });
   $("result-primary").addEventListener("click", () => {
     reset(); $("main-button").focus({ preventScroll: true });
   });
@@ -791,7 +820,7 @@
   $("settings-button").addEventListener("click", () => {
     if (locked()) return;
     $("duration").value = String(duration());
-    $("duration").disabled = custom();
+    $("duration").disabled = true;
     $("show-names").checked = settings.showNames;
     $("sound-enabled").checked = settings.sound;
     $("settings-attempts").textContent = String(settings.attempts);
@@ -800,7 +829,7 @@
   });
   $("settings-form").addEventListener("submit", event => {
     event.preventDefault();
-    if (!custom()) settings.duration = Number($("duration").value);
+    settings.duration = defaults.duration;
     settings.showNames = $("show-names").checked;
     settings.sound = $("sound-enabled").checked;
     persist();
@@ -853,6 +882,25 @@
   state.phase = "loading";
   setButton("读取题库中", "loader-circle", true);
   updateControls();
+  /* 全局挑战规则：混合挑战与文字挑战各自的答题数/通关题数，互不影响；
+     IP 题库使用每个题库自己的设置。读取失败时用默认值。 */
+  let challengeRules = { mix: { rounds: 3, required: 2 }, text: { rounds: 10, required: 6 } };
+  function pickRule(rule) {
+    const rounds = Number(rule?.rounds), required = Number(rule?.required);
+    return Number.isInteger(rounds) && rounds >= 1 && rounds <= 20 &&
+      Number.isInteger(required) && required >= 1 && required <= rounds ? { rounds, required } : null;
+  }
+  async function loadChallengeRules() {
+    if (location.protocol === "file:") return;
+    try {
+      const response = await fetch("data/rules.json", { signal: AbortSignal.timeout(5000) });
+      if (!response.ok) return;
+      const rules = await response.json();
+      const mix = pickRule(rules.mix), text = pickRule(rules.text);
+      if (mix) challengeRules.mix = mix;
+      if (text) challengeRules.text = text;
+    } catch {}
+  }
   let loadFailure = "";
   /* 题库列表（按难度归组显示） */
   if (location.protocol !== "file:") {
@@ -861,6 +909,7 @@
       if (response.ok) banksList = (await response.json()).banks || [];
     } catch {}
   }
+  await loadChallengeRules();
   if (params.has("draft")) {
     try {
       const draft = await B.localGet();
@@ -888,9 +937,9 @@
     answerMode = customBank.mode === "text" ? "text" : "image";
     textMode = answerMode === "text";
     applyModeCopy();
-    renderThemeButtons();
     state.world = "custom";
     settings.world = "custom";
+    renderThemeButtons();
   } else if (state.world === "custom") {
     state.world = "pokemon";
     settings.world = "pokemon";
@@ -907,8 +956,8 @@
     $("settings-button").disabled = true;
     $("restart-button").disabled = true;
   } else if (textOnly && !customBank && banksList.length) {
-    /* 首页「文字版」入口：按简单 / 困难分别抽纯文字选择题，无难度参数则抽全部（10 题答对 6 题） */
-    await selectDifficultyMix(scope, 10, 6);
+    /* 首页「文字挑战」入口：按简单 / 困难分别抽纯文字选择题，规则在题库管理「挑战规则」中设置 */
+    await selectDifficultyMix(scope, challengeRules.text.rounds, challengeRules.text.required);
   } else if (params.has("bank") && !customBank) {
     /* 从首页 IP 题库直达：载入指定题库（同名题库组一起加载） */
     const bankId = Number(params.get("bank"));
@@ -916,10 +965,10 @@
     else reset();
   } else if (scope === "hard" && bankGroups(scope).length && !customBank) {
     /* 困难难度卡：加载所有含困难题的题库（图片+文字），混合抽题 */
-    await selectDifficultyMix("hard");
+    await selectDifficultyMix("hard", challengeRules.mix.rounds, challengeRules.mix.required);
   } else if (scope === "easy" && bankGroups("easy").length && !customBank) {
     /* 简单难度卡：加载所有含简单题的题库（图片+文字），混合抽题 */
-    await selectDifficultyMix("easy");
+    await selectDifficultyMix("easy", challengeRules.mix.rounds, challengeRules.mix.required);
   } else if (!scope && banksList.length && params.get("world") === "custom") {
     await selectBank(banksList[0].id, true);
   } else if (characters.length < 18 && !customBank) {

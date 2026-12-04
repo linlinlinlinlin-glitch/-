@@ -4,8 +4,8 @@
   const MAX_IMAGE_LENGTH = 600000;
   const newId = () => "q-" + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2));
   const blank = () => ({
-    schema: 1, title: "我的题库", author: "", passMessage: "", welcomeMessage: "", duration: 0, rounds: 2, required: 2,
-    flow: "levels", mode: "image", categories: [], questions: []
+    schema: 1, title: "我的题库", author: "", passMessage: "", welcomeMessage: "", duration: 30, rounds: 2, required: 2,
+    flow: "score", mode: "image", categories: [], questions: []
   });
   function validate(input, publication = false) {
     const fail = message => { throw new Error(message); };
@@ -57,12 +57,18 @@
       });
       return { id: category.id, name: category.name.trim(), cards };
     });
-    const questionIds = new Set();
+    const questionIds = new Set(), questionTitles = new Map();
     const questions = input.questions.map((question, index) => {
       const label = `第 ${index + 1} 题`;
       if (!question || typeof question.id !== "string" || !/^[a-zA-Z0-9_-]{1,70}$/.test(question.id) || questionIds.has(question.id)) fail(`${label}编号重复或无效。`);
       questionIds.add(question.id);
       if (typeof question.title !== "string" || (publication && !question.title.trim()) || question.title.length > 80) fail(`${label}的题目需要 1 至 80 个字。`);
+      if (publication) {
+        const key = question.title.normalize("NFKC").toLowerCase()
+          .replace(/(?:\s*\(副本\))+$/u, "").replace(/[\s\p{P}\p{S}]/gu, "");
+        if (key && questionTitles.has(key)) fail(`${label}与第 ${questionTitles.get(key)} 题的题目重复，请合并或修改后发布。`);
+        if (key) questionTitles.set(key, index + 1);
+      }
       if (!["static", "replace", "drag"].includes(question.mode)) fail(`${label}玩法无效。`);
       if (question.source === "library") {
         if (!Array.isArray(question.poolIds) || question.poolIds.some(id => !categoryIds.has(id)) ||

@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#17845f">
   <title>二次元人机验证大考验?!</title>
   <link rel="icon" href="assets/brand.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=20261204k">
-  <link rel="stylesheet" href="home.css?v=20261204k">
-  <script src="sharecode.js?v=20261204k" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261204m">
+  <link rel="stylesheet" href="home.css?v=20261204l">
+  <script src="sharecode.js?v=20261204l" defer></script>
   <script src="vendor/lucide.min.js" defer></script>
   <script src="home.js" defer></script>
 </head>
@@ -50,11 +50,11 @@
           <div class="tier-body">
             <span class="tier-kicker">LEVEL 02 · EASY</span>
             <h2>简单</h2>
-            <p>从简单题库随机抽取 3 道题，包含图片题和文字题。</p>
+            <p>从简单题库随机抽题，图片题和文字题混合出。</p>
             <ul class="tier-list">
               <li>题组：全部题库 / 简单</li>
               <li>每题限时 30 秒，须完整选对</li>
-              <li>共 3 道题，答对 2 道即可通关</li>
+              <li id="tier-rule-easy">共 3 道题，答对 2 道即可通关</li>
             </ul>
           </div>
           <span class="tier-go"><span>开始简单挑战</span><i data-lucide="arrow-right"></i></span>
@@ -65,11 +65,11 @@
           <div class="tier-body">
             <span class="tier-kicker">LEVEL 03 · HARD</span>
             <h2>困难</h2>
-            <p>从困难题库随机抽取 3 道题，包含图片题和文字题。</p>
+            <p>从困难题库随机抽题，图片题和文字题混合出。</p>
             <ul class="tier-list">
               <li>题组：全部题库 / 困难</li>
               <li>每题限时 30 秒，须完整选对</li>
-              <li>共 3 道题，答对 2 道即可通关</li>
+              <li id="tier-rule-hard">共 3 道题，答对 2 道即可通关</li>
             </ul>
           </div>
           <span class="tier-go"><span>开始困难挑战</span><i data-lucide="arrow-right"></i></span>
@@ -79,13 +79,13 @@
       <div class="text-tier">
         <span class="text-tier-icon"><i data-lucide="type"></i></span>
         <div class="text-tier-body">
-          <span class="tier-kicker">TEXT ONLY · WORD BANK</span>
-          <h2>文字版</h2>
-          <p>只出文字选择题，不再出现九宫格图片：单选题选一项，多选题选出所有符合的选项。简单 / 困难分别抽对应难度的文字题。</p>
+          <span class="tier-kicker">TEXT ONLY</span>
+          <h2>文字挑战</h2>
+          <p>题目均为文字选择题，不含图片。单选题请选择一个正确答案，多选题请选择所有正确答案。选择简单或困难，挑战对应难度的题目。</p>
         </div>
         <div class="text-tier-actions">
-          <a class="tier-go" href="verify.html?mode=text&level=easy"><span>简单</span><i data-lucide="arrow-right"></i></a>
-          <a class="tier-go tier-go-hard" href="verify.html?mode=text&level=hard"><span>困难</span><i data-lucide="arrow-right"></i></a>
+          <a class="tier-go" href="verify.html?mode=text&level=easy"><span>简单挑战</span><i data-lucide="arrow-right"></i></a>
+          <a class="tier-go tier-go-hard" href="verify.html?mode=text&level=hard"><span>困难挑战</span><i data-lucide="arrow-right"></i></a>
         </div>
       </div>
     </section>
@@ -106,9 +106,9 @@
   <dialog id="credits-dialog" class="credits-dialog">
     <div class="dialog-heading"><h2>关卡说明</h2><button class="icon-button" data-close="credits-dialog" aria-label="关闭"><i data-lucide="x"></i></button></div>
     <p>本页是漫展互动小游戏，不是网站安全验证码，与任何平台官方无关联。</p>
-    <p><strong>游戏设定</strong>：选择简单 / 困难难度，或直接选一个 IP 题库开始。所有题库已合并在一起，出题时随机抽出图片题或文字题：图片题看九宫格图片选答案；文字题像单选题 / 多选题一样，阅读题目后选出所有符合的文字选项。共同规则：图片题看图选择答案，文字题读题选择答案；每题限时 30 秒，须完整选对，错选、多选或漏选均不算答对，超时视为答错。共 3 道题，答对 2 道即可通关集章。</p>
-    <p><strong>IP 题库</strong>：同名题库视为同一 IP，进入后该 IP 的图片题和文字题全部混合出题，不区分难度。难度入口则从全部题库中按题目难度抽题。</p>
-    <p><strong>幼儿难度</strong>（右上角图标进入）：动物与水果两个分类的九宫格点选，不限时、可重试，适合小朋友或第一次体验。</p>
+    <p><strong>游戏设定</strong>：选择简单 / 困难难度，或直接选一个 IP 题库开始。难度入口从全部题库中按难度混合抽题（图片题 + 文字题）；文字挑战只出文字选择题；IP 题库混合该 IP 的全部题目。共同规则：图片题看图选择答案，文字题读题选择答案，单选题选一项，多选题选出所有符合的选项；每题限时 30 秒，须完整选对，错选、多选或漏选均不算答对，超时视为答错。<strong>答错直接进入下一题，没有重试机会。</strong>答题数与通关题数可在题库管理「挑战规则」中分别设置，三种入口互不影响。</p>
+    <p><strong>IP 题库</strong>：同名题库视为同一 IP，进入后该 IP 的图片题和文字题全部混合出题，不区分难度，答题数与通关题数使用该题库自己的设置。</p>
+    <p><strong>幼儿难度</strong>（右上角图标进入）：动物与水果两个分类的九宫格点选，每题30秒、可重试，适合小朋友或第一次体验。</p>
     <p>图标全部使用系统 emoji 字形渲染，不依赖外部图片。挑战次数与通过人次仅保存在当前浏览器，不收集身份信息。</p>
   </dialog>
   <noscript><p class="noscript-message">请开启浏览器的 JavaScript 后参加验证。</p></noscript>

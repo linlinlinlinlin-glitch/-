@@ -126,8 +126,8 @@
 @media (max-width: 640px) {
   .text-tier { padding: 16px; gap: 12px; flex-wrap: wrap; }
   .text-tier-body { flex-basis: calc(100% - 64px); }
-  .text-tier-actions { flex-direction: row; flex-basis: 100%; margin-left: 60px; }
-  .text-tier-actions .tier-go { flex: 1; justify-content: center; }
+  .text-tier-actions { flex-direction: row; flex-basis: calc(100% - 60px); margin-left: 60px; min-width: 0; }
+  .text-tier-actions .tier-go { flex: 1; justify-content: center; min-width: 0; padding-left: 8px; padding-right: 8px; }
 }
 
 /* 幼儿难度：顶栏图标入口（位于题库图标旁边） */
@@ -221,7 +221,18 @@
 .bank-chip span { font-size: 12px; font-weight: 650; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bank-chip small { flex-shrink: 0; padding: 2px 7px; border-radius: 9px; background: #eef3ef; font-size: 9.5px; color: #5c6b62; font-weight: 650; white-space: nowrap; }
 @media (max-width: 680px) {
-  .bank-list { grid-template-columns: 1fr 1fr; }
-  .bank-chip { padding: 10px 11px; }
-  .bank-chip span { white-space: normal; }
+  .bank-list { grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* 手机窄屏：图标+标题一行（标题正常换行不竖排），题量徽章和箭头换到第二行 */
+  .bank-chip {
+    display: grid;
+    grid-template-columns: 16px 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 8px; row-gap: 3px;
+    align-items: center;
+    padding: 10px 11px;
+  }
+  .bank-chip > svg:first-child { grid-row: 1; width: 16px; height: 16px; }
+  .bank-chip span { grid-column: 2 / 4; grid-row: 1; white-space: normal; overflow-wrap: anywhere; }
+  .bank-chip small { grid-column: 2; grid-row: 2; justify-self: start; }
+  .bank-chip > svg:last-child { grid-column: 3; grid-row: 2; }
 }

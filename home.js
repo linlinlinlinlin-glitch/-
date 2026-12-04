@@ -65,6 +65,20 @@
     wrap.hidden = groups.length === 0;
     icons();
   }
+  /* 全局挑战规则：更新首页难度卡的题数说明；读取失败时保留 HTML 默认文案 */
+  async function applyChallengeRules() {
+    let rules = null;
+    try {
+      const response = await fetch("data/rules.json", { signal: AbortSignal.timeout(5000) });
+      if (response.ok) rules = await response.json();
+    } catch {}
+    if (!rules) return;
+    for (const [id, rule] of [["tier-rule-easy", rules.mix], ["tier-rule-hard", rules.mix]]) {
+      const el = $(id);
+      if (el && rule) el.textContent = `共 ${rule.rounds} 道题，答对 ${rule.required} 道即可通关`;
+    }
+  }
+  applyChallengeRules();
   renderBankPicker();
   icons();
 })();

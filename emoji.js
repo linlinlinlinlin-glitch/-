@@ -17,18 +17,18 @@
 
   /* ============ 三档难度 ============ */
   const LEVELS = {
-    toddler: { key: "toddler", name: "幼儿", mode: "click", decoys: 1, targets: 3, seconds: 0, rounds: 3, pass: 3, retry: true,
+    toddler: { key: "toddler", name: "幼儿", mode: "click", decoys: 1, targets: 3, seconds: 30, rounds: 3, pass: 3, retry: true,
       sub: "点选 · 动物水果" },
-    easy: { key: "easy", name: "简单", mode: "click", decoys: 1, targets: 3, seconds: 0, rounds: 3, pass: 3, retry: true,
-      sub: "点选 · 单干扰 · 不限时" },
-    hard: { key: "hard", name: "困难", mode: "drag", decoys: 2, targets: 3, seconds: 45, rounds: 3, pass: 2, retry: false,
-      sub: "拖拽 · 双干扰 · 45 秒" }
+    easy: { key: "easy", name: "简单", mode: "click", decoys: 1, targets: 3, seconds: 30, rounds: 3, pass: 3, retry: true,
+      sub: "点选 · 单干扰 · 30 秒" },
+    hard: { key: "hard", name: "困难", mode: "drag", decoys: 2, targets: 3, seconds: 30, rounds: 3, pass: 2, retry: false,
+      sub: "拖拽 · 双干扰 · 30 秒" }
   };
   const noteFor = (level, type) => level.key === "toddler"
-    ? `幼儿难度：只在<b>动物</b>和<b>水果</b>里出题。选出所有属于目标分类的图标，共 9 格，不限时；选错可<b>重试本关</b>，三关全过即通关。`
+    ? `幼儿难度：只在<b>动物</b>和<b>水果</b>里出题。选出所有属于目标分类的图标，共 9 格，每题30秒；选错可<b>重试本关</b>，三关全过即通关。`
     : level.key === "easy"
-      ? `选出所有<b>${type}</b>图标。只混入 <b>1</b> 个干扰分类，共 9 格，不限时；答错可<b>重试本关</b>，三关全过即通关。`
-      : `把 <b>${type}</b>图标全部拖入目标区。混入 <b>2</b> 个干扰分类，每关 <b>45</b> 秒；误拖或超时本题即失败且<b>不能重试</b>，三关答对两关通关。`;
+      ? `选出所有<b>${type}</b>图标。只混入 <b>1</b> 个干扰分类，共 9 格，每题30秒；答错可<b>重试本关</b>，三关全过即通关。`
+      : `把 <b>${type}</b>图标全部拖入目标区。混入 <b>2</b> 个干扰分类，每关 <b>30</b> 秒；误拖或超时本题即失败且<b>不能重试</b>，三关答对两关通关。`;
 
   /* ============ 本机统计 ============ */
   const storageKey = "dimension-emoji-v1";

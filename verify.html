@@ -7,13 +7,13 @@
   <meta name="description" content="漫展集章小游戏：二次元人机验证 · 图片题库。">
   <title>图片验证 · 二次元人机验证大考验?!</title>
   <link rel="icon" href="assets/brand.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=20261204k">
-  <script src="sharecode.js?v=20261204k" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261204m">
+  <script src="sharecode.js?v=20261204l" defer></script>
   <script src="vendor/lucide.min.js" defer></script>
   <script src="characters.js" defer></script>
   <script src="engine.js" defer></script>
-  <script src="bank.js?v=20261204k" defer></script>
-  <script src="app.js?v=20261204k" defer></script>
+  <script src="bank.js?v=20261204l" defer></script>
+  <script src="app.js?v=20261204l" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -79,7 +79,8 @@
       <aside class="sidebar">
         <section class="theme-section">
           <div class="section-heading"><h2>验证领域</h2><span>THEME</span></div>
-          <div class="theme-options" role="group" aria-label="选择题库">
+          <label class="mobile-bank-picker">题库<select id="mobile-bank-select" aria-label="切换题库"></select></label>
+          <div class="theme-options bank-options" role="group" aria-label="选择题库">
             <button class="theme-button active" data-world="pokemon" aria-pressed="true"><i data-lucide="circle-dot"></i><span>宝可梦</span><i class="theme-check" data-lucide="check"></i></button>
             <button class="theme-button" data-world="genshin" aria-pressed="false"><i data-lucide="sparkles"></i><span>原神</span><i class="theme-check" data-lucide="check"></i></button>
           </div>
@@ -120,7 +121,7 @@
     <form id="settings-form">
       <div class="dialog-heading"><div><span class="eyebrow">BOOTH SETTINGS</span><h2>摊位设置</h2></div><button class="icon-button" type="button" data-close="settings-dialog" aria-label="关闭设置"><i data-lucide="x"></i></button></div>
       <label class="field-label" for="duration">每题时间</label>
-      <select id="duration" name="duration"><option value="0">不限时</option><option value="20">20 秒</option><option value="30">30 秒</option><option value="45">45 秒</option><option value="60">60 秒</option><option value="90">90 秒</option><option value="120">120 秒</option></select>
+      <select id="duration" name="duration" disabled><option value="30" selected>30 秒</option></select>
       <div class="switch-row"><label for="show-names">显示角色名称</label><input id="show-names" type="checkbox" role="switch"></div>
       <div class="switch-row"><label for="sound-enabled">音效</label><input id="sound-enabled" type="checkbox" role="switch"></div>
       <div class="settings-stats"><div><span>累计挑战</span><strong id="settings-attempts">0</strong></div><div><span>累计通过</span><strong id="settings-passed">0</strong></div><button class="icon-button danger-text" type="button" id="clear-stats" aria-label="清空本机记录" data-tooltip="清空本机记录"><i data-lucide="trash-2"></i></button></div>
